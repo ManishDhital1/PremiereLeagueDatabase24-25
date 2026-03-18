@@ -1,0 +1,491 @@
+    -- Assignment 5
+-- 1 Semester, 2025
+-- Name:           Manish Dhital
+-- Student No:     25688490
+-- Email:          manish.dhital@student.uts.edu.au
+-- Inspiration:    https://www.premierleague.com/
+
+-- I have created a database of Premiere league of season 2024/25. Since i have always loved watching football, this inspired me to build my first database in this field.
+-- I have included all clubs and few players which are all realistic with their stats. Few of the stats here are hypothetical.
+
+-- DROP TABLES FIRST
+DROP TABLE IF EXISTS MANAGER_HISTORY CASCADE;
+DROP TABLE IF EXISTS PLAYER_HISTORY CASCADE;
+DROP TABLE IF EXISTS PLAYER_STATS CASCADE;
+DROP TABLE IF EXISTS PLAYER CASCADE;
+DROP TABLE IF EXISTS CLUBS_STATS CASCADE;
+DROP TABLE IF EXISTS MANAGER CASCADE;
+DROP TABLE IF EXISTS CLUBS CASCADE;
+
+-- CREATE TABLES
+CREATE TABLE CLUBS (
+    club_id INT PRIMARY KEY,
+    club_name VARCHAR(100),
+    club_stadium VARCHAR(100),
+    club_origin INT
+);
+
+CREATE TABLE CLUBS_STATS (
+    club_id INT PRIMARY KEY, 
+    matches_played INT,
+    matches_won INT,
+    matches_lost INT,
+    matches_drawn INT,
+    CONSTRAINT fk_clubstats_club FOREIGN KEY (club_id) REFERENCES CLUBS (club_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE PLAYER (
+    player_id INT PRIMARY KEY,
+    player_name VARCHAR(100),
+    player_birthyear INT,
+    player_position VARCHAR(100)
+);
+
+CREATE TABLE PLAYER_STATS (
+    player_id INT PRIMARY KEY,
+    player_goals INT,
+    player_assists INT,
+    player_cleansheet INT,
+    player_appearances INT,
+    CONSTRAINT fk_playerstats_player FOREIGN KEY (player_id) REFERENCES PLAYER (player_id) ON DELETE CASCADE
+);
+
+CREATE TABLE PLAYER_HISTORY (
+    phistory_id INT,
+    player_id INT,
+    club_id INT,
+    previous_club VARCHAR(100),
+    transfer_date INT,
+    transfer_type VARCHAR(100),
+    transfer_fee INT,
+    CONSTRAINT pk_playerhistory PRIMARY KEY (phistory_id, club_id, player_id),
+    CONSTRAINT fk_playerhistory_player FOREIGN KEY (player_id) REFERENCES PLAYER (player_id) ON DELETE CASCADE,
+    CONSTRAINT fk_playerhistory_club FOREIGN KEY (club_id) REFERENCES CLUBS (club_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE MANAGER (
+    manager_id INT PRIMARY KEY,
+    manager_name VARCHAR(100),
+    manager_matches INT,
+    manager_country VARCHAR(100),
+    manager_status VARCHAR(100)
+);
+
+CREATE TABLE MANAGER_HISTORY (
+    mhistory_id INT,
+    manager_id INT,
+    previous_club VARCHAR(100),
+    club_id INT,
+    manager_name VARCHAR(100),
+    appointment_year INT,
+    CONSTRAINT pk_managerhistory PRIMARY KEY (club_id, mhistory_id, manager_id),
+    CONSTRAINT fk_managerhistory_club FOREIGN KEY (club_id) REFERENCES CLUBS (club_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_managerhistory_manager FOREIGN KEY (manager_id) REFERENCES MANAGER (manager_id) ON DELETE CASCADE,
+    CONSTRAINT unique_manager_history UNIQUE (manager_id, club_id, appointment_year)
+);
+
+INSERT INTO CLUBS VALUES (1, 'ARSENAL', 'Emirates Stadium', 1886);
+INSERT INTO CLUBS VALUES (2, 'ASTON VILLA', 'Villa Park', 1874);
+INSERT INTO CLUBS VALUES (3, 'BOURNEMOUTH', 'Vitality Stadium', 1899);
+INSERT INTO CLUBS VALUES (4, 'BRENTFORD', 'Gtech Community Stadium', 1889);
+INSERT INTO CLUBS VALUES (5, 'BRIGHTON & HOVE ALBION', 'Amex Stadium', 1901);
+INSERT INTO CLUBS VALUES (6, 'CHELSEA', 'Stamford Bridge', 1905);
+INSERT INTO CLUBS VALUES (7, 'CRYSTAL PALACE', 'Selhurst Park', 1905);
+INSERT INTO CLUBS VALUES (8, 'EVERTON', 'Goodison Park', 1878);
+INSERT INTO CLUBS VALUES (9, 'FULHAM', 'Craven Cottage', 1879);
+INSERT INTO CLUBS VALUES (10, 'IPSWICH TOWN', 'Portman Road', 1878);
+INSERT INTO CLUBS VALUES (11, 'LEICESTER CITY', 'King Power Stadium', 1884);
+INSERT INTO CLUBS VALUES (12, 'LIVERPOOL', 'Anfield', 1892);
+INSERT INTO CLUBS VALUES (13, 'MANCHESTER CITY', 'Etihad Stadium', 1880);
+INSERT INTO CLUBS VALUES (14, 'MANCHESTER UNITED', 'Old Trafford', 1878);
+INSERT INTO CLUBS VALUES (15, 'NEWCASTLE UNITED', 'St. James'' Park', 1892);
+INSERT INTO CLUBS VALUES (16, 'NOTTINGHAM FOREST', 'City Ground', 1865);
+INSERT INTO CLUBS VALUES (17, 'SOUTHAMPTON', 'St. Marys Stadium', 1885);
+INSERT INTO CLUBS VALUES (18, 'TOTTENHAM HOTSPUR', 'Tottenham Hotspur Stadium', 1882);
+INSERT INTO CLUBS VALUES (19, 'WEST HAM UNITED', 'London Stadium', 1895);
+INSERT INTO CLUBS VALUES (20, 'WOLVERHAMPTON WANDERERS', 'Molineux Stadium', 1877);
+
+
+INSERT INTO CLUBS_STATS VALUES (1, 34, 18, 3, 13);
+INSERT INTO CLUBS_STATS VALUES (2, 34, 16, 9, 9);
+INSERT INTO CLUBS_STATS VALUES (3, 33, 13, 10, 10 );
+INSERT INTO CLUBS_STATS VALUES (4, 33, 13, 13, 7);
+INSERT INTO CLUBS_STATS VALUES (5, 33, 12, 9, 12 );
+INSERT INTO CLUBS_STATS VALUES (6, 33, 16, 8, 9);
+INSERT INTO CLUBS_STATS VALUES (7, 34, 11, 11, 12);
+INSERT INTO CLUBS_STATS VALUES (8, 33, 8, 11, 14);
+INSERT INTO CLUBS_STATS VALUES (9, 33, 13, 11, 9);
+INSERT INTO CLUBS_STATS VALUES (10, 33, 4, 20, 9);
+INSERT INTO CLUBS_STATS VALUES (11, 33, 4, 23, 6);
+INSERT INTO CLUBS_STATS VALUES (12, 33, 24, 2, 7);
+INSERT INTO CLUBS_STATS VALUES (13, 34, 18, 9, 7);
+INSERT INTO CLUBS_STATS VALUES (14, 33, 10, 15, 8);
+INSERT INTO CLUBS_STATS VALUES (15, 33, 18, 10, 5);
+INSERT INTO CLUBS_STATS VALUES (16, 33, 18, 9, 6);
+INSERT INTO CLUBS_STATS VALUES (17, 33, 2, 26, 5);
+INSERT INTO CLUBS_STATS VALUES (18, 33, 11, 18, 4 );
+INSERT INTO CLUBS_STATS VALUES (19, 33, 9, 15, 9);
+INSERT INTO CLUBS_STATS VALUES (20, 33, 11, 17, 5);
+
+INSERT INTO MANAGER VALUES (1, 'Mikel Arteta', 34, 'Spain', 'Active');
+INSERT INTO MANAGER VALUES (2, 'Unai Emery', 34, 'Spain', 'Active');
+INSERT INTO MANAGER VALUES (3, 'Andoni Iraola', 34, 'Spain', 'Active');
+INSERT INTO MANAGER VALUES (4, 'Thomas Frank', 34, 'Denmark', 'Active');
+INSERT INTO MANAGER VALUES (5, 'Fabian Hurzeler', 34, 'Germany', 'Active');
+INSERT INTO MANAGER VALUES (6, 'Enzo Maresca', 34, 'Italy', 'Active');
+INSERT INTO MANAGER VALUES (7, 'Oliver Glasner', 34, 'Austria', 'Active');
+INSERT INTO MANAGER VALUES (8, 'David Moyes', 34, 'Scotland', 'Active');
+INSERT INTO MANAGER VALUES (9, 'Marco Silva', 34, 'Portugal', 'Active');
+INSERT INTO MANAGER VALUES (10, 'Kieran Mckenna', 34, 'Northern Ireland', 'Active');
+INSERT INTO MANAGER VALUES (11, 'Steve Cooper', 14, 'Wales', 'Sacked');
+INSERT INTO MANAGER VALUES (12, 'Arne Slot', 34, 'Netherland', 'Active');
+INSERT INTO MANAGER VALUES (13, 'Pep Guardiola', 34, 'Spain', 'Active');
+INSERT INTO MANAGER VALUES (14, 'Erik Ten Hag', 15, 'Netherlands', 'Sacked');
+INSERT INTO MANAGER VALUES (15, 'Eddie Howe', 34, 'England', 'Active');
+INSERT INTO MANAGER VALUES (16, 'Nuno Espirito Santo', 34, 'Portugal', 'Active');
+INSERT INTO MANAGER VALUES (17, 'Simon Rusk', 34, 'England', 'Active');
+INSERT INTO MANAGER VALUES (18, 'Ange Postecoglu', 34, 'Australia', 'Active');
+INSERT INTO MANAGER VALUES (19, 'Graham Potter', 34, 'England', 'Active');
+INSERT INTO MANAGER VALUES (20, 'Gary ONiel', 17, 'England', 'Sacked');
+INSERT INTO MANAGER VALUES (21, 'Ruud Van Nisterlooy', 20, 'Netherland', 'Active');
+INSERT INTO MANAGER VALUES (22, 'Ruben Amorim', 19, 'Portugal', 'Active');
+INSERT INTO MANAGER VALUES (23, 'Vitor Pereira', 17, 'Portugal', 'Active');
+
+
+INSERT INTO PLAYER (player_id, player_name, player_birthyear, player_position) VALUES
+(1, 'Bukayo Saka', 2001, 'Right Winger'),
+(2, 'Martin Ødegaard', 1998, 'Attacking Midfielder'),
+(3, 'William Saliba', 2001, 'Centre Back'),
+(4, 'Declan Rice', 1999, 'Defensive Midfielder'),
+(5, 'Gabriel Jesus', 1997, 'Striker'),
+(6, 'Ollie Watkins', 1995, 'Striker'),
+(7, 'John McGinn', 1994, 'Central Midfielder'),
+(8, 'Douglas Luiz', 1998, 'Defensive Midfielder'),
+(9, 'Emiliano Martínez', 1992, 'Goalkeeper'),
+(10, 'Leon Bailey', 1997, 'Right Winger'),
+(11, 'Justin Kluivert', 1997, 'Striker'),
+(12, 'Philip Billing', 1996, 'Central Midfielder'),
+(13, 'Marcus Tavernier', 1999, 'Left Midfielder'),
+(14, 'Kepa Arrizabalaga', 1994, 'Goalkeeper'),
+(15, 'Lloyd Kelly', 1998, 'Centre Back'),
+(16, 'Yanne Wissa', 1996, 'Striker'),
+(17, 'Bryan Mbeumo', 1999, 'Right Winger'),
+(18, 'Christian Nørgaard', 1994, 'Defensive Midfielder'),
+(19, 'Ben Mee', 1989, 'Centre Back'),
+(20, 'David Raya', 1995, 'Goalkeeper'),
+(21, 'Kaoru Mitoma', 1997, 'Left Winger'),
+(22, 'Solly March', 1991, 'Central Midfielder'),
+(23, 'Lewis Dunk', 1991, 'Centre Back'),
+(24, 'João Pedro', 2001, 'Striker'),
+(25, 'Pervis Estupiñán', 1998, 'Left Back'),
+(26, 'Enzo Fernández', 2001, 'Central Midfielder'),
+(27, 'Noni Madueke', 2002, 'Left Winger'),
+(28, 'Cole Palmer', 2002, 'Right Winger'),
+(29, 'Reece James', 1999, 'Right Back'),
+(30, 'Levi Colwill', 2003, 'Centre Back'),
+(31, 'Eberechi Eze', 1998, 'Attacking Midfielder'),
+(32, 'Jean-Philippe Mateta', 1997, 'Striker'),
+(33, 'Marc Guéhi', 2000, 'Centre Back'),
+(34, 'Maxence Lacroix', 2000, 'Centre Back'),
+(35, 'Sam Johnstone', 1993, 'Goalkeeper'),
+(36, 'Jordan Pickford', 1994, 'Goalkeeper'),
+(37, 'Abdoulaye Doucouré', 1993, 'Central Midfielder'),
+(38, 'Dominic Calvert-Lewin', 1997, 'Striker'),
+(39, 'Jarrod Brathwaite', 2003, 'Centre Back'),
+(40, 'Dwight McNeil', 1999, 'Left Winger'),
+(41, 'Andreas Pereira', 1996, 'Attacking Midfielder'),
+(42, 'Bernd Leno', 1992, 'Goalkeeper'),
+(43, 'Willian', 1988, 'Left Winger'),
+(44, 'Tim Ream', 1998, 'Centre Back'),
+(45, 'Joachim Andersen', 1997, 'Defensive Midfielder'),
+(46, 'Conor Chaplin', 1997, 'Striker'),
+(47, 'Leif Davis', 1999, 'Left Back'),
+(48, 'Sam Morsy', 1991, 'Central Midfielder'),
+(49, 'Vaclav Hladky', 1990, 'Goalkeeper'),
+(50, 'Wes Burns', 1994, 'Right Midfielder'),
+(51, 'Jamie Vardy', 1987, 'Striker'),
+(52, 'Kiernan Dewsbury-Hall', 1998, 'Central Midfielder'),
+(53, 'Wout Faes', 1998, 'Centre Back'),
+(54, 'Ricardo Pereira', 1993, 'Right Back'),
+(55, 'Mads Hermansen', 2000, 'Goalkeeper'),
+(56, 'Mohamed Salah', 1992, 'Right Winger'),
+(57, 'Virgil van Dijk', 1991, 'Centre Back'),
+(58, 'Trent Alexander-Arnold', 1998, 'Right Back'),
+(59, 'Darwin Núñez', 1999, 'Striker'),
+(60, 'Alisson Becker', 1992, 'Goalkeeper'),
+(61, 'Erling Haaland', 2000, 'Striker'),
+(62, 'Kevin De Bruyne', 1991, 'Attacking Midfielder'),
+(63, 'Rodri', 1996, 'Defensive Midfielder'),
+(64, 'Bernardo Silva', 1994, 'Central Midfielder'),
+(65, 'Rúben Dias', 1997, 'Centre Back'),
+(66, 'Bruno Fernandes', 1994, 'Attacking Midfielder'),
+(67, 'Alejandro Garnacho', 2005, 'Left Winger'),
+(68, 'Casemiro', 1992, 'Defensive Midfielder'),
+(69, 'Rasmus Højlund', 2003, 'Striker'),
+(70, 'André Onana', 1996, 'Goalkeeper'),
+(71, 'Alexander Isak', 1999, 'Striker'),
+(72, 'Bruno Guimarães', 1997, 'Central Midfielder'),
+(73, 'Kieran Trippier', 1990, 'Right Back'),
+(74, 'Sven Botman', 2000, 'Centre Back'),
+(75, 'Nick Pope', 1992, 'Goalkeeper'),
+(76, 'Morgan Gibbs-White', 2000, 'Attacking Midfielder'),
+(77, 'Taiwo Awoniyi', 1997, 'Striker'),
+(78, 'Murillo', 2002, 'Centre Back'),
+(79, 'Ola Aina', 1996, 'Right Back'),
+(80, 'Matz Sels', 1992, 'Goalkeeper'),
+(81, 'Adam Armstrong', 1997, 'Striker'),
+(82, 'Kyle Walker-Peters', 1997, 'Right Back'),
+(83, 'Joe Aribo', 1997, 'Central Midfielder'),
+(84, 'Ché Adams', 1996, 'Striker'),
+(85, 'Aaron Ramsdale', 1999, 'Goalkeeper'),
+(86, 'Son Heung-min', 1992, 'Left Winger'),
+(87, 'James Maddison', 1996, 'Attacking Midfielder'),
+(88, 'Cristian Romero', 1998, 'Centre Back'),
+(89, 'Destiny Udogie', 2002, 'Left Back'),
+(90, 'Guglielmo Vicario', 1996, 'Goalkeeper'),
+(91, 'Jarrod Bowen', 1996, 'Right Winger'),
+(92, 'Lucas Paquetá', 1997, 'Attacking Midfielder'),
+(93, 'Kurt Zouma', 1994, 'Centre Back'),
+(94, 'Emerson Palmieri', 1994, 'Left Back'),
+(95, 'Alphonse Areola', 1993, 'Goalkeeper'),
+(96, 'Matheus Cunha', 1999, 'Striker'),
+(97, 'Nelson Semedo', 1993, 'Right Back'),
+(98, 'Emmanuel Agbadou', 1998, 'Centre Back'),
+(99, 'Craig Dawson', 1990, 'Centre Back'),
+(100, 'José Sá', 1993, 'Goalkeeper');
+
+
+
+INSERT INTO PLAYER_HISTORY (phistory_id, player_id, club_id, previous_club, transfer_date, transfer_type, transfer_fee) VALUES
+(1, 1, 1, 'Manchester City', 2023, 'Permanent Transfer', 80000000),
+(2, 2, 1, 'Real Madrid', 2023, 'Permanent Transfer', 70000000),
+(3, 3, 1, 'Marseille', 2023, 'Permanent Transfer', 40000000),
+(4, 4, 1, 'Bayer Leverkusen', 2023, 'Permanent Transfer', 55000000),
+(5, 5, 1, 'Benfica', 2022, 'Permanent Transfer', 35000000),
+(6, 6, 2, 'Brentford', 2023, 'Permanent Transfer', 50000000),
+(7, 7, 2, 'Leeds United', 2022, 'Permanent Transfer', 25000000),
+(8, 8, 2, 'Villarreal', 2022, 'Permanent Transfer', 22000000),
+(9, 9, 2, 'Newcastle United', 2023, 'Permanent Transfer', 40000000),
+(10, 10, 2, 'Chelsea', 2023, 'Permanent Transfer', 30000000),
+(11, 11, 3, 'Bournemouth', 2022, 'Permanent Transfer', 18000000),
+(12, 12, 3, 'Watford', 2022, 'Loan', 0),
+(13, 13, 3, 'Southampton', 2023, 'Permanent Transfer', 12000000),
+(14, 14, 3, 'Fulham', 2022, 'Permanent Transfer', 15000000),
+(15, 15, 3, 'Liverpool', 2023, 'Permanent Transfer', 25000000),
+(16, 16, 4, 'Vitesse', 2022, 'Permanent Transfer', 25000000),
+(17, 17, 4, 'Bristol City', 2022, 'Loan', 0),
+(18, 18, 4, 'Huddersfield Town', 2022, 'Permanent Transfer', 22000000),
+(19, 19, 4, 'Leeds United', 2023, 'Permanent Transfer', 27000000),
+(20, 20, 4, 'Southampton', 2022, 'Permanent Transfer', 30000000),
+(21, 21, 5, 'Brighton', 2022, 'Permanent Transfer', 55000000),
+(22, 22, 5, 'Wolves', 2021, 'Permanent Transfer', 40000000),
+(23, 23, 5, 'Everton', 2019, 'Permanent Transfer', 20000000),
+(24, 24, 5, 'Southampton', 2020, 'Permanent Transfer', 25000000),
+(25, 25, 5, 'Fulham', 2023, 'Permanent Transfer', 18000000),
+(26, 26, 6, 'Leeds United', 2021, 'Permanent Transfer', 22000000),
+(27, 27, 6, 'Ajax', 2022, 'Permanent Transfer', 45000000),
+(28, 28, 6, 'Barcelona B', 2018, 'Loan', 15000000),
+(29, 29, 6, 'PSG Academy', 2020, 'Youth Promotion', 0),
+(30, 30, 6, 'Monaco', 2023, 'Permanent Transfer', 38000000),
+(31, 31, 7, 'Le Havre', 2021, 'Permanent Transfer', 5000000),
+(32, 32, 7, 'Flamengo', 2019, 'Permanent Transfer', 10000000),
+(33, 33, 7, 'Stuttgart', 2020, 'Loan', 17000000),
+(34, 34, 7, 'Athletic Bilbao', 2018, 'Permanent Transfer', 20000000),
+(35, 35, 7, 'Newcastle United', 2023, 'Permanent Transfer', 65000000),
+(36, 36, 8, 'Lyon', 2021, 'Permanent Transfer', 30000000),
+(37, 37, 8, 'Genk', 2019, 'Permanent Transfer', 15000000),
+(38, 38, 8, 'Atalanta', 2020, 'Permanent Transfer', 27000000),
+(39, 39, 8, 'Sampdoria', 2022, 'Permanent Transfer', 12000000),
+(40, 40, 8, 'Club Brugge', 2018, 'Loan', 9000000),
+(41, 41, 9, 'Nottingham Forest', 2020, 'Permanent Transfer', 8000000),
+(42, 42, 9, 'Lille', 2022, 'Permanent Transfer', 35000000),
+(43, 43, 9, 'Aston Villa', 2022, 'Permanent Transfer', 30000000),
+(44, 44, 9, 'Liverpool', 2023, 'Permanent Transfer', 25000000),
+(45, 45, 9, 'Everton', 2021, 'Loan', 0),
+(46, 46, 10, 'Ipswich Town', 2021, 'Permanent Transfer', 5000000),
+(47, 47, 10, 'Barnsley', 2019, 'Loan', 0),
+(48, 48, 10, 'Sheffield Wednesday', 2020, 'Permanent Transfer', 10000000),
+(49, 49, 10, 'Sunderland', 2023, 'Permanent Transfer', 6000000),
+(50, 50, 10, 'Cardiff City', 2022, 'Permanent Transfer', 15000000),
+(51, 51, 11, 'Leicester City', 2023, 'Permanent Transfer', 30000000),
+(52, 52, 11, 'Nottingham Forest', 2020, 'Loan', 0),
+(53, 53, 11, 'Burnley', 2022, 'Permanent Transfer', 25000000),
+(54, 54, 11, 'West Ham United', 2021, 'Permanent Transfer', 35000000),
+(55, 55, 11, 'Aston Villa', 2022, 'Permanent Transfer', 40000000),
+(56, 56, 12, 'Liverpool', 2020, 'Permanent Transfer', 80000000),
+(57, 57, 12, 'Villarreal', 2021, 'Permanent Transfer', 40000000),
+(58, 58, 12, 'Southampton', 2022, 'Permanent Transfer', 50000000),
+(59, 59, 12, 'Bristol City', 2019, 'Loan', 0),
+(60, 60, 12, 'Swansea City', 2023, 'Permanent Transfer', 25000000),
+(61, 61, 13, 'Chelsea', 2023, 'Permanent Transfer', 130000000),
+(62, 62, 13, 'Borussia Dortmund', 2021, 'Loan', 0),
+(63, 63, 13, 'Atletico Madrid', 2022, 'Permanent Transfer', 85000000),
+(64, 64, 13, 'Liverpool', 2020, 'Loan', 0),
+(65, 65, 13, 'Real Madrid', 2023, 'Permanent Transfer', 70000000),
+(66, 66, 14, 'Manchester United', 2022, 'Permanent Transfer', 60000000),
+(67, 67, 14, 'Almeria', 2021, 'Loan', 0),
+(68, 68, 14, 'Inter Milan', 2023, 'Permanent Transfer', 40000000),
+(69, 69, 14, 'Paris Saint-Germain', 2022, 'Permanent Transfer', 90000000),
+(70, 70, 14, 'Manchester City', 2023, 'Permanent Transfer', 80000000),
+(71, 71, 15, 'Newcastle United', 2023, 'Permanent Transfer', 45000000),
+(72, 72, 15, 'Spartak Moscow', 2021, 'Permanent Transfer', 30000000),
+(73, 73, 15, 'Tottenham Hotspur', 2020, 'Loan', 0),
+(74, 74, 15, 'Wolverhampton Wanderers', 2022, 'Permanent Transfer', 25000000),
+(75, 75, 15, 'Chelsea', 2021, 'Permanent Transfer', 35000000),
+(76, 76, 16, 'Nottingham Forest', 2022, 'Permanent Transfer', 20000000),
+(77, 77, 16, 'Watford', 2020, 'Permanent Transfer', 15000000),
+(78, 78, 16, 'Reading', 2021, 'Loan', 0),
+(79, 79, 16, 'West Bromwich Albion', 2023, 'Permanent Transfer', 20000000),
+(80, 80, 16, 'Sheffield United', 2020, 'Loan', 0),
+(81, 81, 17, 'Southampton', 2022, 'Permanent Transfer', 15000000),
+(82, 82, 17, 'Fulham', 2023, 'Permanent Transfer', 18000000),
+(83, 83, 17, 'Bournemouth', 2021, 'Loan', 0),
+(84, 84, 17, 'Leeds United', 2022, 'Permanent Transfer', 20000000),
+(85, 85, 17, 'Cardiff City', 2023, 'Permanent Transfer', 30000000),
+(86, 86, 18, 'Tottenham Hotspur', 2021, 'Permanent Transfer', 50000000),
+(87, 87, 18, 'Newcastle United', 2020, 'Loan', 0),
+(88, 88, 18, 'Everton', 2022, 'Permanent Transfer', 60000000),
+(89, 89, 18, 'Aston Villa', 2023, 'Permanent Transfer', 65000000),
+(90, 90, 18, 'Chelsea', 2021, 'Loan', 0),
+(91, 91, 19, 'Arsenal', 2023, 'Permanent Transfer', 45000000),
+(92, 92, 19, 'West Ham United', 2022, 'Permanent Transfer', 40000000),
+(93, 93, 19, 'Everton', 2022, 'Permanent Transfer', 30000000),
+(94, 94, 19, 'Tottenham Hotspur', 2021, 'Permanent Transfer', 35000000),
+(95, 95, 19, 'Manchester United', 2020, 'Loan', 0),
+(96, 96, 20, 'Wolves', 2023, 'Permanent Transfer', 22000000),
+(97, 97, 20, 'Leicester City', 2022, 'Permanent Transfer', 25000000),
+(98, 98, 20, 'Everton', 2022, 'Permanent Transfer', 23000000),
+(99, 99, 20, 'Arsenal', 2020, 'Loan', 0),
+(100, 100, 20, 'Chelsea', 2021, 'Loan', 0);
+
+
+INSERT INTO PLAYER_STATS (player_id, player_goals, player_assists, player_cleansheet, player_appearances) VALUES
+(1, 16, 8, NULL, 34),
+(2, 8, 7, NULL, 36),
+(3, 2, 0, 16, 38),
+(4, 7, 6, 15, 38),
+(5, 10, 5, NULL, 27),
+(6, 19, 13, NULL, 37),
+(7, 4, 5, NULL, 36),
+(8, 9, 5, 12, 35),
+(9, 0, 0, 16, 34),
+(10, 6, 5, NULL, 34),
+(11, 7, 2, NULL, 32),
+(12, 5, 3, NULL, 34),
+(13, 6, 4, NULL, 30),
+(14, 0, 0, 11, 11),
+(15, 2, 1, 7, 28),
+(16, 9, 6, NULL, 32),
+(17, 8, 6, NULL, 29),
+(18, 3, 2, 9, 32),
+(19, 1, 1, 8, 30),
+(20, 0, 0, 7, 19),
+(21, 7, 6, NULL, 28),
+(22, 5, 4, NULL, 30),
+(23, 2, 1, 10, 33),
+(24, 8, 2, NULL, 31),
+(25, 3, 5, 9, 29),
+(26, 4, 5, NULL, 33),
+(27, 3, 4, NULL, 25),
+(28, 15, 9, NULL, 30),
+(29, 1, 2, 7, 13),
+(30, 1, 1, 5, 24),
+(31, 7, 5, NULL, 27),
+(32, 6, 3, NULL, 33),
+(33, 1, 1, 8, 32),
+(34, 2, 1, 8, 34),
+(35, 0, 0, 7, 22),
+(36, 0, 0, 10, 38),
+(37, 6, 2, NULL, 35),
+(38, 5, 1, NULL, 27),
+(39, 2, 1, 7, 32),
+(40, 3, 5, NULL, 36),
+(41, 5, 7, NULL, 33),
+(42, 0, 0, 8, 35),
+(43, 4, 4, NULL, 30),
+(44, 1, 1, 6, 26),
+(45, 2, 3, 7, 29),
+(46, 15, 7, NULL, 38),
+(47, 2, 5, 10, 37),
+(48, 5, 4, NULL, 37),
+(49, 0, 0, 12, 38),
+(50, 7, 3, NULL, 35),
+(51, 7, 1, NULL, 30),
+(52, 6, 7, NULL, 37),
+(53, 2, 1, 8, 33),
+(54, 1, 4, 7, 30),
+(55, 0, 0, 9, 35),
+(56, 18, 10, NULL, 32),
+(57, 3, 1, 12, 36),
+(58, 2, 6, 9, 32),
+(59, 11, 8, NULL, 33),
+(60, 0, 0, 13, 34),
+(61, 27, 5, NULL, 35),
+(62, 6, 9, NULL, 26),
+(63, 4, 5, 11, 37),
+(64, 5, 8, NULL, 34),
+(65, 2, 1, 13, 34),
+(66, 10, 8, NULL, 35),
+(67, 5, 4, NULL, 33),
+(68, 3, 2, 8, 30),
+(69, 10, 2, NULL, 32),
+(70, 0, 0, 7, 35),
+(71, 17, 4, NULL, 30),
+(72, 6, 6, NULL, 34),
+(73, 1, 6, 9, 33),
+(74, 2, 1, 10, 30),
+(75, 0, 0, 8, 24),
+(76, 5, 8, NULL, 36),
+(77, 6, 3, NULL, 24),
+(78, 1, 1, 7, 28),
+(79, 1, 2, 6, 25),
+(80, 0, 0, 6, 22),
+(81, 23, 8, NULL, 45),
+(82, 2, 3, 8, 42),
+(83, 4, 5, NULL, 41),
+(84, 18, 5, NULL, 39),
+(85, 0, 0, 8, 38),
+(86, 17, 9, NULL, 34),
+(87, 5, 8, NULL, 25),
+(88, 3, 2, 8, 28),
+(89, 2, 5, 7, 32),
+(90, 0, 0, 10, 36),
+(91, 16, 5, NULL, 37),
+(92, 4, 6, NULL, 35),
+(93, 2, 1, 8, 31),
+(94, 1, 3, 6, 29),
+(95, 0, 0, 8, 30),
+(96, 12, 6, NULL, 32),
+(97, 1, 3, 7, 34),
+(98, 2, 1, 8, 27),
+(99, 1, 1, 7, 25),
+(100, 0, 0, 6, 33);
+
+
+
+INSERT INTO MANAGER_HISTORY VALUES (1, 1, 'Manchester City', 1, 'Mikel Arteta', 2019);
+INSERT INTO MANAGER_HISTORY VALUES (2, 2, 'Arsenal', 2, 'Unai Emery', 2022);
+INSERT INTO MANAGER_HISTORY VALUES (3, 3, 'Rayo Vallecano', 3, 'Andoni Iraola', 2023);
+INSERT INTO MANAGER_HISTORY VALUES (4, 4, 'Brondny IF', 4, 'Thomas Frank', 2018); 
+INSERT INTO MANAGER_HISTORY VALUES (5, 5, 'St. Pauli', 5, 'Fabian Hurzeler', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (6, 6, 'Leicester City', 6, 'Enzo Maresca', 2024); 
+INSERT INTO MANAGER_HISTORY VALUES (7, 7, 'Frankfurt', 7, 'Oliver Glasner', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (8, 8, 'West Ham', 8, 'David Moyes', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (9, 9, NULL, 9, 'Marco Silva', 2022);
+INSERT INTO MANAGER_HISTORY VALUES (10, 10, NULL, 10, 'Kieran Mckenna', 2023);
+INSERT INTO MANAGER_HISTORY VALUES (11, 11, 'Nottingham Forest', 11, 'Steve Cooper', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (12, 12, 'Feyenoord FC', 12, 'Arne Slot', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (13, 13, 'FC Bayern Munich', 13, 'Pep Guardiola', 2016);
+INSERT INTO MANAGER_HISTORY VALUES (14, 14, 'Ajax FC', 14, 'Erik Ten Hag', 2021);
+INSERT INTO MANAGER_HISTORY VALUES (15, 15, NULL, 15, 'Eddie Howe', 2022);
+INSERT INTO MANAGER_HISTORY VALUES (16, 16, 'Wolverhampton Wanderers', 16, 'Nuno Espirito Santo', 2022);
+INSERT INTO MANAGER_HISTORY VALUES (17, 17, NULL, 17, 'Simon Rusk', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (18, 18, 'Celtic', 18, 'Ange Postecoglu', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (19, 19, 'Chelsea FC', 19, 'Graham Potter', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (20, 20, NULL, 20, 'Gary ONiel', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (21, 21, NULL, 11, 'Ruud Van Nisterlooy', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (22, 22, 'Sporting FC', 14, 'Ruben Amorim', 2024);
+INSERT INTO MANAGER_HISTORY VALUES (23, 23, NULL, 20, 'Vitor Pereira', 2024);
+
+
+
